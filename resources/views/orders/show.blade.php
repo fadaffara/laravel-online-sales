@@ -1,26 +1,38 @@
-@extends('layouts.app') 
+@extends('layouts.admin') 
 
 @section('title',$order->code) 
 
-@section('content')<h1>Detail Pesanan {{ $order->code }}</h1> 
+@section('content')<h1>{{ $order->code }}</h1> 
+
+<div class="grid"> 
 
 <div class="card"> 
+
+<h3>Pelanggan</h3> 
+
+<p>{{ $order->user->name }}<br>{{ $order->recipient_name }}<br>{{ $order->phone }}</p> 
+
+<p>{{ $order->address }}</p> 
+
+</div> 
+
+<div class="card"> 
+
+<h3>Pengiriman</h3> 
+
+<p>{{ $order->shipping_courier }} - {{ $order->shipping_service }}<br>{{ $order->shipping_eta }}</p> 
 
 <p>Status: <strong>{{ strtoupper($order->status) }}</strong> 
 
 </p> 
 
-<p>Penerima: {{ $order->recipient_name }} | {{ $order->phone }}</p> 
-
-<p>Alamat: {{ $order->address }}</p> 
-
-<p>Pengiriman: {{ $order->shipping_courier }} {{ $order->shipping_service }} - {{ $order->shipping_eta }}</p> 
+</div> 
 
 </div> 
 
-<div class="table-scroll"><table> 
+<div class="card"> 
 
-<thead> 
+<div class="table-scroll"><table> 
 
 <tr> 
 
@@ -28,15 +40,11 @@
 
 <th>Harga</th> 
 
-<th>Jumlah</th> 
+<th>Qty</th> 
 
 <th>Subtotal</th> 
 
-</tr> 
-
-</thead> 
-
-<tbody>@foreach($order->items as $item)<tr> 
+</tr>@foreach($order->items as $item)<tr> 
 
 <td>{{ $item->product_name }}</td> 
 
@@ -46,11 +54,7 @@
 
 <td>Rp{{ number_format($item->subtotal,2,',','.') }}</td> 
 
-</tr>@endforeach</tbody> 
-
-</table></div> 
-
-<div class="card" style="margin-top:16px"> 
+</tr>@endforeach</table></div> 
 
 <p>Subtotal: Rp{{ number_format($order->subtotal,2,',','.') }}</p> 
 
@@ -58,4 +62,28 @@
 
 <h3>Total: Rp{{ number_format($order->grand_total,2,',','.') }}</h3> 
 
-</div>@endsection
+</div> 
+
+<div class="card"> 
+
+<h3>Aksi Admin</h3>@if($order->status==='pending')<form style="display:inline" method="POST" action="{{ 
+
+route('admin.orders.confirm',$order) }}">@csrf @method('PATCH')<button class="btn">Validasi Pesanan</button> 
+
+</form>@endif @if(in_array($order->status,['pending','confirmed']))<form style="display:inline" data-confirm="Batalkan pesanan dan kembalikan stok?" method="POST" 
+
+action="{{ route('admin.orders.cancel',$order) }}">@csrf @method('PATCH')<button class="btn btn-danger">Batalkan & 
+
+Kembalikan Stok</button> 
+
+</form>@endif @if(in_array($order->status,['confirmed','processed','shipped']))<form class="row" method="POST" 
+
+action="{{ route('admin.orders.status',$order) }}">@csrf @method('PATCH')<select name="status">@if($order->status==='confirmed')<option value="processed">Processed</option>@elseif($order->status==='processed')<option 
+
+value="shipped">Shipped</option>@elseif($order->status==='shipped')<option 
+
+value="completed">Completed</option>@endif</select> 
+
+<button class="btn">Update Status</button> 
+
+</form>@endif</div>@endsection 

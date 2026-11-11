@@ -1,16 +1,36 @@
-@extends('layouts.app') 
+@extends('layouts.admin') 
 
-@section('title','Pesanan Saya') 
+@section('title','Transaksi') 
 
-@section('content')<h1>Pesanan Saya</h1> 
+@section('content')<h1>Transaksi</h1> 
+
+<div class="card"> 
+
+<form class="row" method="GET"> 
+
+<input class="input" style="max-width:280px" name="q" value="{{ request('q') }}" placeholder="Kode / pelanggan"> 
+
+<select name="status"> 
+
+<option value="">Semua status</option>@foreach(['pending','confirmed','processed','shipped','completed','cancelled'] as $status)<option value="{{ $status }}" @selected(request('status')===$status)>{{ ucfirst($status) 
+
+}}</option>@endforeach</select> 
+
+<button class="btn">Filter</button> 
+
+</form> 
+
+</div> 
+
+<div class="card"> 
 
 <div class="table-scroll"><table> 
-
-<thead> 
 
 <tr> 
 
 <th>Kode</th> 
+
+<th>Pelanggan</th> 
 
 <th>Tanggal</th> 
 
@@ -22,13 +42,11 @@
 
 </th> 
 
-</tr> 
-
-</thead> 
-
-<tbody>@foreach($orders as $order)<tr> 
+</tr>@foreach($orders as $order)<tr> 
 
 <td>{{ $order->code }}</td> 
+
+<td>{{ $order->user->name }}</td> 
 
 <td>{{ $order->ordered_at->format('d-m-Y H:i') }}</td> 
 
@@ -38,12 +56,8 @@
 
 <td> 
 
-<a href="{{ route('orders.show',$order) }}">Detail</a> 
+<a href="{{ route('admin.orders.show',$order) }}">Detail</a> 
 
 </td> 
 
-</tr>@endforeach</tbody> 
-
-</table></div> 
-
-<div style="margin-top:18px">{{ $orders->links() }}</div>@endsection 
+</tr>@endforeach</table></div>{{ $orders->links() }}</div>@endsection 
