@@ -1,0 +1,14 @@
+$kind: http-request
+description: ""
+url: "{{base_url}}/admin/orders/{{order_id}}/confirm"
+method: PATCH
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+order: 6000
