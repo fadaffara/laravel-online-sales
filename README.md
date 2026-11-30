@@ -56,3 +56,26 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Dokumentasi Endpoint Tambahan (Evaluasi Bab 9)
+
+- **URL Production**: `https://laravel-online-sales-phi-ruddy.vercel.app`
+- **Endpoint**: `GET /api/v1/admin/stats`
+- **Deskripsi**: Menampilkan ringkasan jumlah pesanan berdasarkan status serta total produk dan produk dengan stok menipis (`<= 5`).
+- **Authorization**: Bearer Token (`role: admin`)
+- **Headers**:
+  - `Accept: application/json`
+  - `Authorization: Bearer <admin_token>`
+
+### Response Sukses (`200 OK`)
+```json
+{
+  "data": {
+    "total_orders": 0,
+    "pending_orders": 0,
+    "confirmed_orders": 0,
+    "completed_orders": 0,
+    "total_products": 12,
+    "low_stock_products": 2
+  }
+}
